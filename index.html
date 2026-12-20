@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A local-first Markdown notepad with a reading view, code highlighting and mathematical notation.">
+  <title>Folio — Markdown Notepad</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236556ec' d='M3 8L27 1v22L3 31z'/%3E%3Cpath fill='%23c3bcff' d='M8 11l23-6v6L8 17zm0 9l15-4v5L8 25z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div id="shade" hidden></div>
+    <aside id="drawer" aria-label="Notes">
+      <div class="brand-row">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 38 38" width="34" height="34">
+            <path fill="#aca4fc" d="M3 8Q3 5 6 4L24 0Q27-.5 27 3V28L3 35Z"/>
+            <path fill="#8577f9" d="M7 11Q7 8 10 7L29 3Q32 2.5 32 6V31L7 36Z"/>
+            <path fill="#6252e4" d="M11 14Q11 11 14 10L33 6Q36 5.5 36 9V29Q36 32 33 33L14 37Q11 37.5 11 34Z"/>
+            <path d="M18 19l11-2.5m-11 8 7-1.6" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          Folio
+        </div>
+        <button id="collapse" class="icon-btn" data-icon="panel" aria-label="Close notes" title="Close notes"></button>
+      </div>
+      <div class="drawer-tools">
+        <button id="new" class="primary" title="New note (Alt+N)"><span data-icon="plus"></span>New note</button>
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off"><kbd>/</kbd></label>
+      </div>
+      <nav id="notes" aria-label="Note list"></nav>
+      <footer>
+        <button id="backup"><span data-icon="database"></span>Backup &amp; restore</button>
+        <button id="shortcuts"><span data-icon="keyboard"></span>Keyboard shortcuts<kbd>?</kbd></button>
+      </footer>
+    </aside>
+
+    <main id="workspace">
+      <header class="topbar">
+        <div class="bar-start">
+          <button id="expand" class="icon-btn" data-icon="panel" aria-label="Open notes" aria-controls="drawer" title="Open notes"></button>
+          <button id="status" title="Save now" aria-label="Save now"><span id="saveIcon" data-icon="checkCircle"></span><span id="statusText" role="status">Saved locally</span></button>
+        </div>
+        <div class="modes" role="group" aria-label="View mode">
+          <button id="read" aria-pressed="true"><span data-icon="book"></span>Read</button>
+          <button id="edit" aria-pressed="false"><span data-icon="pen"></span>Edit</button>
+        </div>
+        <div class="actions">
+          <button id="theme" class="icon-btn" aria-label="Switch to dark mode" data-icon="moon"></button>
+          <span class="divider"></span>
+          <button id="pin" class="icon-btn" data-icon="pin" aria-label="Pin note" aria-pressed="false"></button>
+          <button id="more" class="icon-btn" data-icon="more" aria-label="Note actions" aria-expanded="false" aria-controls="noteMenu" title="Note actions"></button>
+        </div>
+        <div id="noteMenu" class="popup" hidden>
+          <button id="save"><span data-icon="save"></span>Save now</button>
+          <button id="menuPin"><span data-icon="pin"></span><span id="pinLabel">Pin note</span></button>
+          <button id="duplicate"><span data-icon="copy"></span>Duplicate note</button>
+          <button id="download"><span data-icon="download"></span>Download Markdown</button>
+          <hr>
+          <button id="delete" class="danger-text"><span data-icon="trash"></span>Delete note</button>
+        </div>
+      </header>
+      <div id="warning" role="alert" hidden><span id="warningText"></span><button id="backupWarning">Backup &amp; restore</button></div>
+      <div id="paper" tabindex="-1">
+        <div class="column">
+          <div id="heading">
+            <h1 id="title"></h1>
+            <input id="titleInput" type="text" placeholder="Untitled note" aria-label="Note title" hidden>
+            <div class="meta">
+              <span><span data-icon="calendar"></span><time id="date"></time></span>
+              <span id="words"></span>
+              <span><span data-icon="clock"></span><span id="minutes"></span></span>
+            </div>
+
+            <!-- The welcome note has its own folded-paper ornament. -->
+            <svg id="plane" aria-hidden="true" viewBox="0 0 275 116" fill="none" hidden>
+              <defs>
+                <linearGradient id="wing" x1="0" y1=".1" x2=".8" y2=".8">
+                  <stop stop-color="#afa8ff"/><stop offset="1" stop-color="#7664f3"/>
+                </linearGradient>
+                <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".8">
+                  <stop stop-color="#a094ff"/><stop offset="1" stop-color="#5543d7"/>
+                </linearGradient>
+              </defs>
+              <path d="M3 77C33 104 78 96 97 76C126 43 81 37 80 64C79 95 130 106 172 66" stroke="#a69bf4" stroke-width="1.8" stroke-dasharray="5 6" stroke-linecap="round"/>
+              <g stroke-linecap="round" stroke-linejoin="round">
+                <path d="M146 39L240 10L177 52Z" fill="#b8afff" stroke="#b8afff" stroke-width="2"/>
+                <path d="M177 52L240 10L183 78Z" fill="#5642cc" stroke="#5642cc" stroke-width="2"/>
+                <path d="M183 78L189 57L240 10Z" fill="url(#edge)" stroke="#8979f7" stroke-width="1.5"/>
+                <path d="M183 78L189 57L203 62Z" fill="#422ebc"/>
+                <path d="M189 57L240 10L221 78Z" fill="url(#wing)" stroke="#7968f5" stroke-width="2"/>
+                <path d="M177 52L239 10L189 57" stroke="#e4deff" stroke-width="1.5"/>
+              </g>
+              <path d="M126 13q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M256 48q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" fill="#a499ff"/>
+              <path d="M154 90q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7M51 42q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7" fill="#cabfff"/>
+              <circle cx="224" cy="96" r="2.7" fill="#c1b6ff"/><circle cx="76" cy="25" r="2.5" fill="#aca1fb"/>
+            </svg>
+          </div>
+          <article id="preview" class="markdown" aria-label="Rendered note"></article>
+          <div id="format" role="toolbar" aria-label="Markdown formatting" hidden></div>
+          <textarea id="editor" placeholder="Start writing in Markdown…" aria-label="Markdown editor" spellcheck="true" autocapitalize="sentences" hidden></textarea>
+        </div>
+      </div>
+      <div id="empty" hidden>
+        <span data-icon="book"></span>
+        <h1>No notes yet</h1>
+        <p>Write your first note or restore a backup.</p>
+        <button id="first" class="primary"><span data-icon="plus"></span>New note</button>
+        <button id="emptyRestore">Backup &amp; restore</button>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="close" data-icon="x" aria-label="Close dialog"></button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript to use Folio.</noscript>
+</body>
+</html>
